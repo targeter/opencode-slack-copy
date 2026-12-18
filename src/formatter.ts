@@ -344,10 +344,21 @@ function renderPlainBlocks(nodes: AstNode[]): string {
 }
 
 function payload(nodes: AstNode[]): ClipboardPayload {
-  return {
-    text: renderPlainBlocks(nodes),
-    html: renderHtmlBlocks(nodes),
-  };
+  const text: string[] = [];
+  const html: string[] = [];
+  let previousParagraph = false;
+  for (const node of nodes) {
+    const plainBlock = renderPlainBlock(node);
+    const htmlBlock = renderHtmlBlock(node);
+    if (!plainBlock && !htmlBlock) continue;
+    const paragraph = node.type === "paragraph";
+    const separateParagraphs = previousParagraph && paragraph;
+    if (plainBlock) text.push((text.length ? (separateParagraphs ? "\n\n\n" : "\n\n") : "") + plainBlock);
+    // Whitespace between HTML tags collapses; use an explicit empty paragraph for rich paste.
+    if (htmlBlock) html.push((separateParagraphs ? "<p><br></p>" : "") + htmlBlock);
+    previousParagraph = paragraph;
+  }
+  return { text: text.join(""), html: html.join("") };
 }
 
 function containsTable(node: AstNode): boolean {

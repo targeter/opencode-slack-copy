@@ -6,6 +6,7 @@ import { selectAnswers, type Answer } from "./answers.ts";
 import { writeClipboard } from "./clipboard.ts";
 import { formatShare, type ClipboardPayload } from "./formatter.ts";
 import { ShareState } from "./workflow.ts";
+import { reviewPage } from "./review.tsx";
 
 type CopyAction = "body" | "table" | "whole";
 type Action = CopyAction | "choose";
@@ -77,7 +78,7 @@ function watchRoute(effect: () => void): () => void {
   });
 }
 
-export function setupSlackCopy(context: Context, write = writeClipboard, watch = watchRoute) {
+export function setupSlackCopy(context: Context, write = writeClipboard, watch = watchRoute, review = reviewPage) {
     const state = new ShareState();
     let active: { id: string; abort: AbortController; dialog: boolean } | undefined;
     let disposed = false;
@@ -166,21 +167,28 @@ export function setupSlackCopy(context: Context, write = writeClipboard, watch =
         const answer = answers.find(answer => answer.id === answerID);
         if (!answer) return;
 
-        const pages = reviewPages(answer.markdown);
-        for (const [index, message] of pages.entries()) {
-          const last = index === pages.length - 1;
-          if (!await dialog(() => context.ui.dialog.confirm({
-            title: `Review answer${pages.length > 1 ? ` (${index + 1}/${pages.length})` : ""}`,
-            message,
-            label: { confirm: last ? "Choose copy format" : "Next page", cancel: "Cancel" },
-          }))) return;
-        }
-
         const share = formatShare(answer.markdown);
         const options: { title: string; value: CopyAction }[] = [];
         if (share.body) options.push({ title: "Copy body", value: "body" });
         if (share.table) options.push({ title: "Copy table", value: "table" });
-        options.push({ title: share.kind === "plain" ? "Copy whole answer" : "Copy whole answer inline", value: "whole" });
+        const whole = { title: share.kind === "plain" ? "Copy whole answer" : "Copy whole answer inline", value: "whole" } as const;
+        options.push(whole);
+        const chooseFormat = options.length > 1;
+
+        const pages = reviewPages(answer.markdown);
+        for (const [index, message] of pages.entries()) {
+          const last = index === pages.length - 1;
+          const title = `Review answer${pages.length > 1 ? ` (${index + 1}/${pages.length})` : ""}`;
+          if (last && !chooseFormat) {
+            if (!await dialog(() => context.ui.dialog.confirm({ title, message, label: { confirm: whole.title, cancel: "Cancel" } }))) return;
+          } else {
+            const choice = await dialog(() => review(context, { title, message, nextLabel: last ? "Choose copy format" : "Next page" }));
+            if (!choice) return;
+            if (choice === "copy") return await copy(answer, whole.value, share.whole);
+          }
+        }
+
+        if (!chooseFormat) return await copy(answer, whole.value, share.whole);
         const action = await dialog(() => context.ui.dialog.select({
           title: "Choose what to copy",
           current: options[0]?.value,

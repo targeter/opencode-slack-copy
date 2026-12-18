@@ -33,6 +33,20 @@ describe("formatShare", () => {
     });
   });
 
+  test("adds blank space between prose paragraphs in both body and whole copy without changing tables", () => {
+    const result = formatShare(
+      "**First.**\n\nSecond.\n\n- One\n- Two\n\n| A | B |\n| - | - |\n| x | y |",
+    );
+
+    expect(result.body).toEqual({
+      text: "First.\n\n\nSecond.\n\n- One\n- Two",
+      html: "<p><strong>First.</strong></p><p><br></p><p>Second.</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>",
+    });
+    expect(result.whole.text).toBe(result.body?.text + "\n\nA   | B\n---+---\nx   | y");
+    expect(result.whole.html).toBe(result.body?.html + "<pre><code>A   | B&#10;---+---&#10;x   | y</code></pre>");
+    expect(result.table).toEqual({ text: "A\tB\r\nx\ty" });
+  });
+
   test("TSV preserves empty cells and normalizes tabs and line breaks inside cells", () => {
     const result = formatShare(
       "Lead.\n\n| A | B | C |\n| - | - | - |\n| x&#9;y&#10;z | [site](https://example.test) |  |\n|  | second | end |",
@@ -175,10 +189,10 @@ describe("formatShare", () => {
 
     expect(result.kind).toBe("plain");
     expect(result.whole.text).toBe(
-      "<script>alert(1)</script>\n\nbad and ok (https://example.test/?q=%22x%22).\n\nremote (https://img.example.test/a.png)",
+      "<script>alert(1)</script>\n\nbad and ok (https://example.test/?q=%22x%22).\n\n\nremote (https://img.example.test/a.png)",
     );
     expect(result.whole.html).toBe(
-      '&lt;script&gt;alert(1)&lt;/script&gt;<p>bad and <a href="https://example.test/?q=%22x%22">ok</a>.</p><p>remote (https://img.example.test/a.png)</p>',
+      '&lt;script&gt;alert(1)&lt;/script&gt;<p>bad and <a href="https://example.test/?q=%22x%22">ok</a>.</p><p><br></p><p>remote (https://img.example.test/a.png)</p>',
     );
     expect(result.whole.html).not.toContain("<script>");
     expect(result.whole.html).not.toContain("javascript:");
@@ -191,10 +205,10 @@ describe("formatShare", () => {
     );
 
     expect(result.whole.text).toBe(
-      "Diagram (https://img.example.test/diagram.png?a=1&b=2) https://img.example.test/empty.png https://example.test/empty-link\n\nReference (https://img.example.test/reference.png) https://img.example.test/blank-reference.png",
+      "Diagram (https://img.example.test/diagram.png?a=1&b=2) https://img.example.test/empty.png https://example.test/empty-link\n\n\nReference (https://img.example.test/reference.png) https://img.example.test/blank-reference.png",
     );
     expect(result.whole.html).toBe(
-      '<p>Diagram (https://img.example.test/diagram.png?a=1&amp;b=2) https://img.example.test/empty.png <a href="https://example.test/empty-link">https://example.test/empty-link</a></p><p>Reference (https://img.example.test/reference.png) https://img.example.test/blank-reference.png</p>',
+      '<p>Diagram (https://img.example.test/diagram.png?a=1&amp;b=2) https://img.example.test/empty.png <a href="https://example.test/empty-link">https://example.test/empty-link</a></p><p><br></p><p>Reference (https://img.example.test/reference.png) https://img.example.test/blank-reference.png</p>',
     );
     expect(result.whole.html).not.toContain("<img");
     expect(result.whole.html).not.toContain('<a href="https://img.example.test');
@@ -214,8 +228,8 @@ describe("formatShare", () => {
     const result = formatShare("First.\r\n\r\nSecond.\r\n");
 
     expect(result.kind).toBe("plain");
-    expect(result.whole.text).toBe("First.\n\nSecond.");
-    expect(result.whole.html).toBe("<p>First.</p><p>Second.</p>");
+    expect(result.whole.text).toBe("First.\n\n\nSecond.");
+    expect(result.whole.html).toBe("<p>First.</p><p><br></p><p>Second.</p>");
     expect(result.whole.text.endsWith("\n")).toBe(false);
   });
 });

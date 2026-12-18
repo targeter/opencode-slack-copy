@@ -6,6 +6,8 @@
 
 From a session, open the OpenCode command palette (`Ctrl+P` by default), choose **Copy for Slack**, then select and review an answer. The prompt is shown for context in the picker but is not copied. Older finished answers are available while a new answer is streaming.
 
+Choose **Copy now** (or press **Ctrl+Y**) to skip the remaining preview and copy the whole answer with tables inline. Press **Enter** to keep reviewing, or **Esc** to cancel. If there's only one way to copy the answer, confirming the last page copies it directly instead of opening a format picker.
+
 - **Copy whole answer** preserves rich formatting. Tables shown inline use aligned code blocks, in the original order.
 - If the answer has one trailing table, **Copy body** omits that table. Paste the body in Slack, return to the same OpenCode session, open **Copy for Slack** again, and choose **Copy table**. Paste into the same Slack draft to add a native table attachment. For a one-paste alternative, choose **Copy whole answer inline** instead.
 - A standalone table defaults to **Copy table**. Multiple trailing tables and unusually small or large grids stay inline. Native table cells retain link destinations as text, but Slack may not render them as clickable links.
@@ -21,9 +23,9 @@ From this repository, build and unpack a local release artifact into a location 
 ```sh
 npm ci --ignore-scripts
 npm pack
-install_dir="$HOME/.local/share/opencode/slack-copy/0.1.0"
+install_dir="$HOME/.local/share/opencode/slack-copy/0.1.3"
 mkdir -p "$install_dir"
-tar -xzf opencode-slack-copy-0.1.0.tgz -C "$install_dir" --strip-components 1
+tar -xzf opencode-slack-copy-0.1.3.tgz -C "$install_dir" --strip-components 1
 npm --prefix "$install_dir" install --omit=dev --ignore-scripts
 ```
 
@@ -31,7 +33,7 @@ Add the absolute path to that installation directory to the existing `plugins` a
 
 ```json
 {
-  "plugins": ["/Users/you/.local/share/opencode/slack-copy/0.1.0"]
+  "plugins": ["/Users/you/.local/share/opencode/slack-copy/0.1.3"]
 }
 ```
 
