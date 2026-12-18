@@ -1,6 +1,6 @@
 # OpenCode Slack Copy
 
-**Copy for Slack** is an OpenCode V2 terminal plugin for macOS. Pick a completed assistant answer and copy it to the local clipboard for pasting into Slack. The plugin has no Slack credentials and never pastes or sends for you.
+**Copy for Slack** is an OpenCode V2 terminal plugin for macOS. Copying directly from the terminal can lose formatting or leave Markdown tables hard to read in Slack. Pick a completed assistant answer and copy it with formatting such as bold text, links, lists, and code blocks intact. Tables stay readable as aligned code blocks, or you can paste a standalone or single trailing table as a native Slack attachment. The plugin uses your local clipboard, needs no Slack credentials, and never pastes or sends for you.
 
 [View on npm](https://www.npmjs.com/package/opencode-slack-copy)
 
