@@ -2,6 +2,18 @@
 
 **Copy for Slack** is an OpenCode V2 terminal plugin for macOS. Pick a completed assistant answer and copy it to the local clipboard for pasting into Slack. The plugin has no Slack credentials and never pastes or sends for you.
 
+[View on npm](https://www.npmjs.com/package/opencode-slack-copy)
+
+## Install
+
+```sh
+opencode plugin add opencode-slack-copy
+```
+
+This installs the package and adds it to `cli.json` as a TUI-only plugin. To pin a release, append its version to the package name, for example `opencode-slack-copy@0.1.3`. If you've previously installed from a local path, remove that old entry from `cli.json` to avoid loading two copies. Run `/reload` if needed.
+
+The plugin requires macOS and a Bun runtime available to the OpenCode V2 TUI plugin host. OpenCode supplies the plugin SDK, OpenTUI, and Solid runtimes; you don't need to install them separately. The plugin was developed on OpenCode **v2.6.1**; the v0.1.3 install and preview were verified on **v2.6.3** on Apple Silicon.
+
 ## Use it
 
 From a session, open the OpenCode command palette (`Ctrl+P` by default), choose **Copy for Slack**, then select and review an answer. The prompt is shown for context in the picker but is not copied. Older finished answers are available while a new answer is streaming.
@@ -14,35 +26,33 @@ Choose **Copy now** (or press **Ctrl+Y**) to skip the remaining preview and copy
 
 The plugin keeps an unfinished two-paste share only in the originating session and current TUI run. It clears that selection after a successful table or whole-answer copy. A clipboard write doesn't mean that Slack received a paste.
 
-## Install a local package
+## Install from source
 
-Requirements: macOS, OpenCode V2, and Bun available to OpenCode's TUI plugin host. The first compatibility target is OpenCode **v2.6.1**; other releases haven't been verified. The plugin is not published to npm.
-
-From this repository, build and unpack a local release artifact into a location you control:
+For local development or testing an unpublished change, run these commands from the repository:
 
 ```sh
 npm ci --ignore-scripts
-npm pack
-install_dir="$HOME/.local/share/opencode/slack-copy/0.1.3"
-mkdir -p "$install_dir"
-tar -xzf opencode-slack-copy-0.1.3.tgz -C "$install_dir" --strip-components 1
-npm --prefix "$install_dir" install --omit=dev --ignore-scripts
+pwd
 ```
 
-Add the absolute path to that installation directory to the existing `plugins` array in `~/.config/opencode/cli.json` (or `$XDG_CONFIG_HOME/opencode/cli.json`), leaving the other entries in place:
+Add the printed absolute path to the existing `plugins` array in `~/.config/opencode/cli.json` (or `$XDG_CONFIG_HOME/opencode/cli.json`), keeping unrelated entries:
 
 ```json
 {
-  "plugins": ["/Users/you/.local/share/opencode/slack-copy/0.1.3"]
+  "plugins": ["/absolute/path/to/opencode-slack-copy"]
 }
 ```
 
 Reload OpenCode if the command does not appear. If the plugin host can't find Bun, set `OPENCODE_BUN` to the absolute path to the Bun executable before starting OpenCode. The plugin must run on the Mac where you want to paste, not in an SSH session on a remote machine.
 
-To upgrade, unpack and install the new version in a new directory and replace the old entry. To uninstall, remove the entry, reload, and delete only that version's install directory.
+To stop loading the local plugin, remove its entry and run `/reload`.
 
 ## Verify locally
 
 Run `npm run verify` for the typecheck and tests. Clipboard tests use a private macOS pasteboard; they do not overwrite the general clipboard. For the manual Slack check, paste a whole answer and then a body plus its native table into a self-DM. The source checkout includes the verification plan and paste research.
 
-Limitations: legacy turns without a verified successful completion marker and turns with only file attachments as the prompt are excluded. The picker reads up to 500 recent transcript messages. Separate progress and tool steps are excluded, but prose inside the completed answer itself is kept as written. Footnote links aren't preserved. Finish or cancel an OpenCode undo before copying if a revert is staged. Choose a license before public release if you want to grant reuse rights; the local package does not grant them.
+Limitations: legacy turns without a verified successful completion marker and turns with only file attachments as the prompt are excluded. The picker reads up to 500 recent transcript messages. Separate progress and tool steps are excluded, but prose inside the completed answer itself is kept as written. Footnote links aren't preserved. Finish or cancel an OpenCode undo before copying if a revert is staged.
+
+## License
+
+[MIT](LICENSE)
