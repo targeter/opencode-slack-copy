@@ -51,6 +51,8 @@ To stop loading the local plugin, remove its entry and run `/reload`.
 
 Run `npm run verify` for the typecheck and tests. Clipboard tests use a private macOS pasteboard; they do not overwrite the general clipboard. For the manual Slack check, paste a whole answer and then a body plus its native table into a self-DM. The source checkout includes the verification plan and paste research.
 
+The npm overrides for `glob`, `minimatch`, and `tar` apply only to the OpenCode SDK dependency tree used for local development. The plugin uses OpenCode's runtime SDK, not these npm packages. Remove the overrides once the SDK's own dependency tree resolves to patched versions and `npm audit` passes without them.
+
 Limitations: legacy turns without a verified successful completion marker and turns with only file attachments as the prompt are excluded. The picker reads up to 500 recent transcript messages. Separate progress and tool steps are excluded, but prose inside the completed answer itself is kept as written. Footnote links aren't preserved. Finish or cancel an OpenCode undo before copying if a revert is staged.
 
 ## License
